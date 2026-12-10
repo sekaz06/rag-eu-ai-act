@@ -1,5 +1,35 @@
-{"id": "q001", "question": "Quelles pratiques en matière d'IA sont interdites par le règlement ?", "relevant": ["ai_act::Article 5"], "type": "factuelle"}
-{"id": "q002", "question": "Comment détermine-t-on qu'un système d'IA est à haut risque ?", "relevant": ["ai_act::Article 6"], "type": "factuelle"}
-{"id": "q003", "question": "Quelles obligations de transparence s'appliquent aux systèmes qui interagissent avec des personnes, comme les chatbots ?", "relevant": ["ai_act::Article 50"], "type": "factuelle"}
-{"id": "q004", "question": "Dans quel délai faut-il notifier une violation de données personnelles à l'autorité de contrôle ?", "relevant": ["rgpd::Article 33"], "type": "factuelle"}
-{"id": "q005", "question": "Dans quels cas une personne peut-elle obtenir l'effacement de ses données ?", "relevant": ["rgpd::Article 17"], "type": "factuelle"}
+{"id": "q001", "question": "Quelles pratiques en matière d'IA sont interdites par le règlement ?", "relevant": ["ai_act::Article 5"], "type": "factual", "verified": false}
+{"id": "q002", "question": "Comment détermine-t-on qu'un système d'IA est à haut risque ?", "relevant": ["ai_act::Article 6"], "type": "factual", "verified": false}
+{"id": "q003", "question": "Quelles obligations de transparence s'appliquent aux systèmes qui interagissent avec des personnes, comme les chatbots ?", "relevant": ["ai_act::Article 50"], "type": "factual", "verified": false}
+{"id": "q004", "question": "Dans quel délai faut-il notifier une violation de données personnelles à l'autorité de contrôle ?", "relevant": ["rgpd::Article 33"], "type": "factual", "verified": false}
+{"id": "q005", "question": "Dans quels cas une personne peut-elle obtenir l'effacement de ses données ?", "relevant": ["rgpd::Article 17"], "type": "factual", "verified": false}
+{"id": "q006", "question": "Comment le règlement sur l'IA définit-il un « système d'IA » ?", "relevant": ["ai_act::Article 3"], "type": "definition", "verified": false}
+{"id": "q007", "question": "Qu'est-ce qu'un « déployeur » au sens du règlement sur l'IA ?", "relevant": ["ai_act::Article 3"], "type": "definition", "verified": false}
+{"id": "q008", "question": "Qu'est-ce qu'un « hypertrucage » (deep fake) ?", "relevant": ["ai_act::Article 3"], "type": "definition", "verified": false}
+{"id": "q009", "question": "Qu'est-ce qu'une « donnée à caractère personnel » ?", "relevant": ["rgpd::Article 4"], "type": "definition", "verified": false}
+{"id": "q010", "question": "Que signifie la « pseudonymisation » dans le RGPD ?", "relevant": ["rgpd::Article 4"], "type": "definition", "verified": false}
+{"id": "q011", "question": "Qu'est-ce qu'un « responsable du traitement » ?", "relevant": ["rgpd::Article 4"], "type": "definition", "verified": false}
+{"id": "q012", "question": "Quelles sont les obligations des déployeurs de systèmes d'IA à haut risque ?", "relevant": ["ai_act::Article 26"], "type": "factual", "verified": false}
+{"id": "q013", "question": "Quel contrôle humain est exigé pour les systèmes d'IA à haut risque ?", "relevant": ["ai_act::Article 14"], "type": "factual", "verified": false}
+{"id": "q014", "question": "Quelles obligations s'appliquent aux fournisseurs de modèles d'IA à usage général ?", "relevant": ["ai_act::Article 53"], "type": "factual", "verified": false}
+{"id": "q015", "question": "Quel est le montant maximal de l'amende en cas de recours à une pratique d'IA interdite ?", "relevant": ["ai_act::Article 99"], "type": "factual", "verified": false}
+{"id": "q016", "question": "À partir de quelles dates les différentes parties du règlement sur l'IA s'appliquent-elles ?", "relevant": ["ai_act::Article 113"], "type": "factual", "verified": false}
+{"id": "q017", "question": "Quelles sont les bases juridiques qui rendent un traitement de données licite ?", "relevant": ["rgpd::Article 6"], "type": "factual", "verified": false}
+{"id": "q018", "question": "Dans quels cas une analyse d'impact relative à la protection des données est-elle obligatoire ?", "relevant": ["rgpd::Article 35"], "type": "factual", "verified": false}
+{"id": "q019", "question": "Dans quels cas un organisme doit-il désigner un délégué à la protection des données ?", "relevant": ["rgpd::Article 37"], "type": "factual", "verified": false}
+{"id": "q020", "question": "Quel est le montant maximal des amendes administratives prévues par le RGPD ?", "relevant": ["rgpd::Article 83"], "type": "factual", "verified": false}
+{"id": "q021", "question": "Que doit contenir le contrat entre un responsable du traitement et un sous-traitant ?", "relevant": ["rgpd::Article 28"], "type": "factual", "verified": false}
+{"id": "q022", "question": "Un employeur a-t-il le droit d'utiliser l'IA pour détecter les émotions de ses salariés ?", "relevant": ["ai_act::Article 5"], "type": "paraphrase", "verified": false}
+{"id": "q023", "question": "Les vidéos truquées générées par IA doivent-elles être signalées comme telles ?", "relevant": ["ai_act::Article 50"], "type": "paraphrase", "verified": false}
+{"id": "q024", "question": "Mon entreprise doit-elle former ses salariés aux outils d'IA qu'ils utilisent ?", "relevant": ["ai_act::Article 4"], "type": "paraphrase", "verified": false}
+{"id": "q025", "question": "Puis-je demander à une entreprise une copie de toutes les informations qu'elle détient sur moi ?", "relevant": ["rgpd::Article 15"], "type": "paraphrase", "verified": false}
+{"id": "q026", "question": "Puis-je récupérer mes données auprès d'un service en ligne pour les transmettre à un concurrent ?", "relevant": ["rgpd::Article 20"], "type": "paraphrase", "verified": false}
+{"id": "q027", "question": "Une banque peut-elle refuser mon crédit sur la seule base d'un algorithme, sans intervention humaine ?", "relevant": ["rgpd::Article 22"], "type": "paraphrase", "verified": false}
+{"id": "q028", "question": "À partir de quel âge un enfant peut-il s'inscrire seul à un service en ligne ?", "relevant": ["rgpd::Article 8"], "type": "paraphrase", "verified": false}
+{"id": "q029", "question": "Peut-on transférer des données personnelles vers un pays situé hors de l'Union européenne ?", "relevant": ["rgpd::Article 44", "rgpd::Article 45", "rgpd::Article 46"], "type": "multi_article", "verified": false}
+{"id": "q030", "question": "Comparez les amendes maximales prévues par le règlement sur l'IA et par le RGPD.", "relevant": ["ai_act::Article 99", "rgpd::Article 83"], "type": "multi_article", "verified": false}
+{"id": "q031", "question": "Qui doit être informé d'une violation de données personnelles, et dans quel délai ?", "relevant": ["rgpd::Article 33", "rgpd::Article 34"], "type": "multi_article", "verified": false}
+{"id": "q032", "question": "Comment un modèle d'IA à usage général est-il classé comme présentant un risque systémique, et quelles obligations en découlent ?", "relevant": ["ai_act::Article 51", "ai_act::Article 55"], "type": "multi_article", "verified": false}
+{"id": "q033", "question": "Quelle est la durée légale du préavis de licenciement en France ?", "relevant": [], "type": "out_of_corpus", "verified": false}
+{"id": "q034", "question": "Quelles obligations le règlement sur les marchés numériques (DMA) impose-t-il aux contrôleurs d'accès ?", "relevant": [], "type": "out_of_corpus", "verified": false}
+{"id": "q035", "question": "Combien de temps dure la protection du droit d'auteur après la mort de l'auteur ?", "relevant": [], "type": "out_of_corpus", "verified": false}
