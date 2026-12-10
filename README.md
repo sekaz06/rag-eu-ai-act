@@ -189,20 +189,6 @@ data/eval/        annotated questions (EN and FR)
 results/          benchmark outputs (JSON per question, Markdown summary)
 ```
 
-## Roadmap
-
-- [x] Ingestion, article-level chunking, BM25, dense, hybrid, reranking
-- [x] Retrieval benchmark with bootstrap CIs and paired tests
-- [x] English / French support
-- [x] First benchmark of 5 configurations (n = 50) — dense retrieval retained
-- [ ] Hand-verify the labels of the current test set
-- [ ] Annotated test set of 200 questions
-- [ ] Benchmark the default reranker `bge-reranker-v2-m3` on a GPU
-- [ ] Ablations: weighted RRF, `rrf_k`, candidate pool size, chunk size, embedding model
-- [ ] Generation evaluation (faithfulness, out-of-corpus refusal)
-- [ ] Qualitative error analysis
-- [ ] Online demo + Docker image
-
 ## Limitations
 
 Educational project, not legal advice. Consolidated versions, delegated acts and guidelines are not covered.

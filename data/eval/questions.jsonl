@@ -1,10 +1,10 @@
-{"id": "a01", "question": "What is the definition of an 'AI system' under the AI Act?", "relevant": ["ai_act::Article 3"], "type": "definition", "verified": false}
+{"id": "a01", "question": "What is the definition of an 'AI system' under the AI Act?", "relevant": ["ai_act::Article 3"], "type": "definition", "verified": true}
 {"id": "a02", "question": "Which AI practices are prohibited under the AI Act?", "relevant": ["ai_act::Article 5"], "type": "factual", "verified": false}
-{"id": "a03", "question": "Is an employer allowed to use AI to detect the emotions of employees at work?", "relevant": ["ai_act::Article 5"], "type": "paraphrase", "verified": false}
+{"id": "a03", "question": "Is an employer allowed to use AI to detect the emotions of employees at work?", "relevant": ["ai_act::Article 5"], "type": "paraphrase", "verified": true}
 {"id": "a04", "question": "Can the police use live facial recognition cameras in public places?", "relevant": ["ai_act::Article 5"], "type": "paraphrase", "verified": false}
 {"id": "a05", "question": "Is it legal to build a face database by scraping photos from the internet or CCTV footage?", "relevant": ["ai_act::Article 5"], "type": "paraphrase", "verified": false}
 {"id": "a06", "question": "How is an AI system classified as high-risk?", "relevant": ["ai_act::Article 6"], "type": "factual", "verified": false}
-{"id": "a07", "question": "Under what conditions is an AI system referred to in Annex III not considered high-risk?", "relevant": ["ai_act::Article 6"], "type": "factual", "verified": false}
+{"id": "a07", "question": "Under what conditions is an AI system referred to in Annex III not considered high-risk?", "relevant": ["ai_act::Article 6"], "type": "factual", "verified": true}
 {"id": "a08", "question": "What must the risk management system of a high-risk AI system include?", "relevant": ["ai_act::Article 9"], "type": "factual", "verified": false}
 {"id": "a09", "question": "What quality criteria apply to training, validation and testing data sets of high-risk AI systems?", "relevant": ["ai_act::Article 10"], "type": "factual", "verified": false}
 {"id": "a10", "question": "Do high-risk AI systems have to keep logs of their operation?", "relevant": ["ai_act::Article 12"], "type": "paraphrase", "verified": false}
@@ -12,7 +12,7 @@
 {"id": "a12", "question": "What does the AI Act require regarding accuracy, robustness and cybersecurity?", "relevant": ["ai_act::Article 15"], "type": "factual", "verified": false}
 {"id": "a13", "question": "What are the obligations of deployers of high-risk AI systems?", "relevant": ["ai_act::Article 26"], "type": "factual", "verified": false}
 {"id": "a14", "question": "Who has to carry out a fundamental rights impact assessment before using a high-risk AI system?", "relevant": ["ai_act::Article 27"], "type": "factual", "verified": false}
-{"id": "a15", "question": "Do people have to be told that they are talking to a chatbot rather than a human?", "relevant": ["ai_act::Article 50"], "type": "paraphrase", "verified": false}
+{"id": "a15", "question": "Do people have to be told that they are talking to a chatbot rather than a human?", "relevant": ["ai_act::Article 50"], "type": "paraphrase", "verified": true}
 {"id": "a16", "question": "Must AI-generated fake videos of real people be labelled as such?", "relevant": ["ai_act::Article 50"], "type": "paraphrase", "verified": false}
 {"id": "a17", "question": "What obligations apply to providers of general-purpose AI models?", "relevant": ["ai_act::Article 53"], "type": "factual", "verified": false}
 {"id": "a18", "question": "When is a general-purpose AI model considered to have systemic risk?", "relevant": ["ai_act::Article 51"], "type": "factual", "verified": false}
