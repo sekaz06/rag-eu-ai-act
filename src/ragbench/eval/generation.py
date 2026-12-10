@@ -231,15 +231,7 @@ def main() -> None:
     llm_model = args.llm_model or s.llm_model
     print(f"\n{len(questions)} questions, config={args.config}, k={args.k}, LLM={llm_model}\n")
 
-    retriever = build_retriever(args.config, chunks, s)
-    records = evaluate_generation(
-        questions,
-        retrieve=lambda question: [chunks[i] for i, _ in retriever.search(question, args.k)],
-        llm=make_llm(s, llm_model),
-        language=s.language,
-        judge=make_llm(s, args.judge_model) if args.judge_model else None,
-        verbose=True,
-    )
+    # Metadata first: the git commit must describe the code as it was when the run started.
     meta = run_metadata(
         s,
         args.k,
@@ -253,6 +245,15 @@ def main() -> None:
         judge_model=args.judge_model,
         judge_prompt_version=JUDGE_PROMPT_VERSION if args.judge_model else None,
         sample=args.sample,
+    )
+    retriever = build_retriever(args.config, chunks, s)
+    records = evaluate_generation(
+        questions,
+        retrieve=lambda question: [chunks[i] for i, _ in retriever.search(question, args.k)],
+        llm=make_llm(s, llm_model),
+        language=s.language,
+        judge=make_llm(s, args.judge_model) if args.judge_model else None,
+        verbose=True,
     )
     report = render_report(records, meta)
     print("\n" + report)

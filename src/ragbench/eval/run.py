@@ -254,9 +254,10 @@ def main() -> None:
     questions = check_questions(load_questions(args.questions), chunks)
     print(f"{len(chunks)} chunks, {len(questions)} questions, k={args.k}\n")
 
+    # Metadata first: the git commit must describe the code as it was when the run started.
+    meta = run_metadata(s, args.k, questions, chunks, questions_file=str(args.questions), configs=args.configs)
     cache: dict = {}
     results = {c: evaluate(c, chunks, questions, args.k, s, cache) for c in args.configs}
-    meta = run_metadata(s, args.k, questions, chunks, questions_file=str(args.questions), configs=args.configs)
 
     report = render_report(results, meta)
     print(report)

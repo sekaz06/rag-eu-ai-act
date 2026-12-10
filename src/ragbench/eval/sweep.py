@@ -2,7 +2,7 @@
 
 Usage:
     python -m ragbench.eval.sweep --params rrf_k dense_weight n_candidates
-    python -m ragbench.eval.sweep --params chunking embedding_model
+    python -m ragbench.eval.sweep --params chunking embedding_model recitals
 
 For each parameter, one table of metrics (bootstrap CIs) and one table of paired comparisons
 against the `dense` baseline run with the current settings. Writes results/ablations.md and
@@ -38,12 +38,16 @@ GRIDS: dict[str, tuple[str, list]] = {
     "n_candidates": ("hybrid", [10, 20, 50, 100]),
     "chunking": ("dense", ["150/30", "250/50", "400/80"]),
     "embedding_model": ("dense", ["BAAI/bge-small-en-v1.5", "BAAI/bge-m3"]),
+    # "drop" removes the recitals (preamble chunks) from the index: only articles and annexes remain.
+    "recitals": ("dense", ["drop"]),
 }
 BASELINE = "dense (baseline)"
 
 
 def settings_for(base, param: str, value):
     """Settings with one parameter changed."""
+    if param == "recitals":
+        return base
     if param == "chunking":
         max_words, overlap = (int(x) for x in str(value).split("/"))
         return dataclasses.replace(base, max_words=max_words, overlap_words=overlap)
@@ -78,6 +82,9 @@ def main() -> None:
             chunks = base_chunks
             if param == "chunking":
                 chunks = load_corpus(s, base.chunks_path, rechunk=True)
+                corpora.append(chunks)
+            elif param == "recitals" and value == "drop":
+                chunks = [c for c in base_chunks if c.section != "preambule"]
                 corpora.append(chunks)
             print(f"{param} = {value} ({config}, {len(chunks)} chunks)", flush=True)
             results[f"{config}, {param} = {value}"] = evaluate(config, chunks, questions, args.k, s, cache)
