@@ -202,13 +202,11 @@ def format_latency(seconds: float) -> str:
     return "<1" if ms < 1 else f"{ms:.0f}"
 
 
-def render_report(results: dict[str, dict], meta: dict) -> str:
+def render_tables(results: dict[str, dict]) -> str:
+    """Metrics table (bootstrap CIs), then paired comparisons against the first configuration."""
     configs = list(results)
     names = metric_names(results[configs[0]])
-    lines = [f"## Retrieval benchmark (n={meta['n_questions']}, k={meta['k']}, 95% bootstrap CI)\n"]
-    lines.append(describe_setup(meta, configs) + "\n")
-    lines.append("| config | " + " | ".join(names) + " | latency (ms) |")
-    lines.append("|---" * (len(names) + 2) + "|")
+    lines = ["| config | " + " | ".join(names) + " | latency (ms) |", "|---" * (len(names) + 2) + "|"]
     for c, r in results.items():
         cells = [str(bootstrap_ci(scores(r, m))) for m in names]
         lines.append(f"| {c} | " + " | ".join(cells) + f" | {format_latency(r['latency_s'])} |")
@@ -222,6 +220,11 @@ def render_report(results: dict[str, dict], meta: dict) -> str:
             cells = [format_paired(results[base], results[c], m) for m in names]
             lines.append(f"| {c} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
+
+
+def render_report(results: dict[str, dict], meta: dict) -> str:
+    title = f"## Retrieval benchmark (n={meta['n_questions']}, k={meta['k']}, 95% bootstrap CI)"
+    return "\n\n".join([title, describe_setup(meta, list(results)), render_tables(results)])
 
 
 def load_run(path: Path) -> tuple[dict, dict[str, dict]]:
