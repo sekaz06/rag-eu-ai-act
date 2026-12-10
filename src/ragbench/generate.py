@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from .chunking import Chunk
@@ -47,13 +47,29 @@ def build_messages(question: str, chunks: Sequence[Chunk], language: str = "en")
     return [{"role": "system", "content": SYSTEM_PROMPT[language]}, {"role": "user", "content": user}]
 
 
-def generate_answer(question: str, chunks: Sequence[Chunk], settings: Settings) -> Answer:
+LLM = Callable[[list[dict]], str]
+
+
+def make_llm(settings: Settings, model: str | None = None) -> LLM:
+    """Return ``llm(messages) -> text`` bound to the OpenAI-compatible endpoint of the settings."""
     from openai import OpenAI
 
     client = OpenAI(base_url=settings.llm_base_url, api_key=settings.llm_api_key)
-    resp = client.chat.completions.create(
-        model=settings.llm_model,
-        messages=build_messages(question, chunks, settings.language),
-        temperature=settings.llm_temperature,
-    )
-    return Answer(text=resp.choices[0].message.content or "", sources=list(chunks))
+
+    def llm(messages: list[dict]) -> str:
+        resp = client.chat.completions.create(
+            model=model or settings.llm_model, messages=messages, temperature=settings.llm_temperature
+        )
+        return resp.choices[0].message.content or ""
+
+    return llm
+
+
+def is_refusal(text: str, language: str = "en") -> bool:
+    """True when the answer contains the exact refusal sentence (case and final period ignored)."""
+    return REFUSAL[language].rstrip(".").lower() in " ".join(text.lower().split())
+
+
+def generate_answer(question: str, chunks: Sequence[Chunk], settings: Settings, llm: LLM | None = None) -> Answer:
+    llm = llm or make_llm(settings)
+    return Answer(text=llm(build_messages(question, chunks, settings.language)), sources=list(chunks))
