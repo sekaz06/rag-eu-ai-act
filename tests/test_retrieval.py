@@ -1,5 +1,7 @@
+import pytest
+
 from ragbench.chunking import Chunk
-from ragbench.retrieval import BM25Retriever, reciprocal_rank_fusion, tokenize
+from ragbench.retrieval import BM25Retriever, HybridRetriever, reciprocal_rank_fusion, tokenize
 
 CHUNKS_EN = [
     Chunk("c0", "gdpr", "Article 33", "Notification of a personal data breach to the supervisory authority"),
@@ -35,3 +37,36 @@ def test_bm25_french():
 def test_rrf_rewards_agreement():
     fused = reciprocal_rank_fusion([[(1, 9.0), (2, 5.0)], [(2, 0.9), (1, 0.8)], [(2, 1.0)]])
     assert fused[0][0] == 2
+
+
+def test_weighted_rrf_follows_the_heavier_ranking():
+    a, b = [(1, 9.0), (2, 5.0)], [(2, 0.9), (1, 0.8)]
+    assert reciprocal_rank_fusion([a, b], weights=[0.7, 0.3])[0][0] == 1
+    assert reciprocal_rank_fusion([a, b], weights=[0.3, 0.7])[0][0] == 2
+
+
+def test_rrf_equal_weights_keep_the_unweighted_order():
+    rankings = [[(1, 9.0), (2, 5.0), (3, 1.0)], [(3, 0.9), (1, 0.8)], [(2, 1.0)]]
+    plain = [d for d, _ in reciprocal_rank_fusion(rankings)]
+    assert [d for d, _ in reciprocal_rank_fusion(rankings, weights=[0.5, 0.5, 0.5])] == plain
+
+
+def test_rrf_rejects_wrong_number_of_weights():
+    with pytest.raises(ValueError):
+        reciprocal_rank_fusion([[(1, 1.0)], [(2, 1.0)]], weights=[1.0])
+
+
+class _Fixed:
+    def __init__(self, hits):
+        self.hits = hits
+
+    def search(self, query, k):
+        return self.hits[:k]
+
+
+def test_hybrid_retriever_applies_weights():
+    lexical, dense = _Fixed([(0, 3.0), (1, 2.0)]), _Fixed([(1, 0.9), (0, 0.8)])
+    assert HybridRetriever([lexical, dense], weights=[0.3, 0.7]).search("q", 1)[0][0] == 1
+    assert HybridRetriever([lexical, dense], weights=[0.7, 0.3]).search("q", 1)[0][0] == 0
+    with pytest.raises(ValueError):
+        HybridRetriever([lexical, dense], weights=[1.0])

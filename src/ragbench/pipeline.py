@@ -8,29 +8,55 @@ from functools import lru_cache
 from .chunking import Chunk, load_chunks
 from .config import Settings, get_settings
 from .generate import Answer, generate_answer
-from .retrieval import BM25Retriever, DenseRetriever, HybridRetriever, RerankedRetriever, Retriever
+from .retrieval import (
+    BM25Retriever,
+    DenseRetriever,
+    HybridRetriever,
+    RerankedRetriever,
+    Retriever,
+    load_cross_encoder,
+)
 
 CONFIGS = ("bm25", "dense", "hybrid", "hybrid_rerank", "dense_rerank")
 
 
-def build_retriever(name: str, chunks: Sequence[Chunk], s: Settings) -> Retriever:
+def build_retriever(name: str, chunks: Sequence[Chunk], s: Settings, cache: dict | None = None) -> Retriever:
+    """Build a retrieval configuration by name.
+
+    ``cache`` lets several configurations share the expensive components (BM25 index, embedding
+    model, cross-encoder) instead of loading them once per configuration.
+    """
+    cache = {} if cache is None else cache
+
+    def shared(key: tuple, factory):
+        if key not in cache:
+            cache[key] = factory()
+        return cache[key]
+
+    def bm25() -> Retriever:
+        return shared(("bm25", id(chunks), s.language), lambda: BM25Retriever(chunks, s.language))
+
+    def dense() -> Retriever:
+        key = ("dense", id(chunks), s.embedding_model)
+        return shared(key, lambda: DenseRetriever(chunks, s.embedding_model, s.cache_dir))
+
     if name == "bm25":
-        return BM25Retriever(chunks, s.language)
+        return bm25()
     if name == "dense":
-        return DenseRetriever(chunks, s.embedding_model, s.cache_dir)
+        return dense()
     if name == "hybrid":
         return HybridRetriever(
-            [BM25Retriever(chunks, s.language), DenseRetriever(chunks, s.embedding_model, s.cache_dir)],
+            [bm25(), dense()],
             n_candidates=s.n_candidates,
             rrf_k=s.rrf_k,
+            weights=[1.0 - s.dense_weight, s.dense_weight],
         )
     if name in ("hybrid_rerank", "dense_rerank"):
         # The cross-encoder reorders the top n_candidates of a first-stage retriever:
         # the hybrid fusion, or the dense retriever alone.
-        first_stage = name.removesuffix("_rerank")
-        return RerankedRetriever(
-            build_retriever(first_stage, chunks, s), chunks, s.reranker_model, n_candidates=s.n_candidates
-        )
+        first_stage = build_retriever(name.removesuffix("_rerank"), chunks, s, cache)
+        model = shared(("cross_encoder", s.reranker_model), lambda: load_cross_encoder(s.reranker_model))
+        return RerankedRetriever(first_stage, chunks, model, n_candidates=s.n_candidates)
     raise ValueError(f"Unknown config {name!r}, expected one of {CONFIGS}")
 
 

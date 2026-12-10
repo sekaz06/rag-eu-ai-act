@@ -36,6 +36,8 @@ class Settings:
     reranker_model: str = _env("RERANKER_MODEL", "BAAI/bge-reranker-v2-m3")
     n_candidates: int = int(_env("N_CANDIDATES", "50"))  # pool size before fusion / reranking
     rrf_k: int = int(_env("RRF_K", "60"))
+    # Weight of the dense ranking in the hybrid fusion (BM25 gets 1 - dense_weight); 0.5 = plain RRF.
+    dense_weight: float = float(_env("DENSE_WEIGHT", "0.5"))
 
     # Generation (any OpenAI-compatible endpoint: Ollama, vLLM, Mistral, OpenAI...)
     llm_base_url: str = _env("LLM_BASE_URL", "http://localhost:11434/v1")
@@ -46,6 +48,8 @@ class Settings:
     def __post_init__(self) -> None:
         if self.language not in SUPPORTED_LANGUAGES:
             raise ValueError(f"RAG_LANG must be one of {SUPPORTED_LANGUAGES}, got {self.language!r}")
+        if not 0.0 <= self.dense_weight <= 1.0:
+            raise ValueError(f"DENSE_WEIGHT must be between 0 and 1, got {self.dense_weight}")
 
 
 def get_settings() -> Settings:

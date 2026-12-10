@@ -124,35 +124,58 @@ class DenseRetriever:
         return _top_k(self.emb @ q, k)
 
 
-def reciprocal_rank_fusion(rankings: Sequence[Hits], k: int = 60) -> Hits:
-    """RRF (Cormack et al., 2009): score(d) = sum_r 1 / (k + rank_r(d))."""
+def reciprocal_rank_fusion(rankings: Sequence[Hits], k: int = 60, weights: Sequence[float] | None = None) -> Hits:
+    """RRF (Cormack et al., 2009): score(d) = sum_r w_r / (k + rank_r(d)).
+
+    ``weights`` gives one weight per ranking (default: all 1, the original unweighted RRF).
+    """
+    if weights is None:
+        weights = [1.0] * len(rankings)
+    if len(weights) != len(rankings):
+        raise ValueError("RRF needs exactly one weight per ranking")
     fused: dict[int, float] = {}
-    for ranking in rankings:
+    for ranking, w in zip(rankings, weights, strict=True):
         for rank, (doc, _) in enumerate(ranking, start=1):
-            fused[doc] = fused.get(doc, 0.0) + 1.0 / (k + rank)
+            fused[doc] = fused.get(doc, 0.0) + w / (k + rank)
     return sorted(fused.items(), key=lambda x: x[1], reverse=True)
 
 
 class HybridRetriever:
-    def __init__(self, retrievers: Sequence[Retriever], n_candidates: int = 50, rrf_k: int = 60):
+    """Fuse several retrievers with (optionally weighted) Reciprocal Rank Fusion."""
+
+    def __init__(
+        self,
+        retrievers: Sequence[Retriever],
+        n_candidates: int = 50,
+        rrf_k: int = 60,
+        weights: Sequence[float] | None = None,
+    ):
+        if weights is not None and len(weights) != len(retrievers):
+            raise ValueError("HybridRetriever needs exactly one weight per retriever")
         self.retrievers = retrievers
         self.n_candidates = n_candidates
         self.rrf_k = rrf_k
+        self.weights = weights
 
     def search(self, query: str, k: int) -> Hits:
         rankings = [r.search(query, self.n_candidates) for r in self.retrievers]
-        return reciprocal_rank_fusion(rankings, self.rrf_k)[:k]
+        return reciprocal_rank_fusion(rankings, self.rrf_k, self.weights)[:k]
+
+
+def load_cross_encoder(model_name: str):
+    from sentence_transformers import CrossEncoder
+
+    return CrossEncoder(model_name)
 
 
 class RerankedRetriever:
     """Retrieve a candidate pool with a first-stage retriever, then rerank with a cross-encoder."""
 
-    def __init__(self, base: Retriever, chunks: Sequence[Chunk], model_name: str, n_candidates: int = 50):
-        from sentence_transformers import CrossEncoder
-
+    def __init__(self, base: Retriever, chunks: Sequence[Chunk], model, n_candidates: int = 50):
         self.base = base
         self.chunks = chunks
-        self.model = CrossEncoder(model_name)
+        # A model name, or an already loaded cross-encoder (shared between configurations).
+        self.model = load_cross_encoder(model) if isinstance(model, str) else model
         self.n_candidates = n_candidates
 
     def search(self, query: str, k: int) -> Hits:

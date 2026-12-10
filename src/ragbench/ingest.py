@@ -10,7 +10,7 @@ import argparse
 import re
 from pathlib import Path
 
-from .chunking import chunk_document, save_chunks, split_sections
+from .chunking import Chunk, chunk_document, save_chunks, split_sections
 from .config import get_settings
 
 
@@ -47,20 +47,28 @@ def clean(text: str) -> str:
     return text.strip()
 
 
-def ingest(raw_dir: Path, out_path: Path, max_words: int, overlap: int) -> int:
+def load_documents(raw_dir: Path) -> list[tuple[str, str]]:
+    """Read every supported file of ``raw_dir`` as (doc_id, cleaned text); the file stem is the doc id."""
     files = sorted(p for p in raw_dir.iterdir() if p.suffix.lower() in READERS)
     if not files:
         raise SystemExit(f"No supported files found in {raw_dir} (expected {sorted(READERS)})")
+    return [(p.stem.lower(), clean(READERS[p.suffix.lower()](p))) for p in files]
 
+
+def chunk_documents(docs: list[tuple[str, str]], max_words: int, overlap: int) -> list[Chunk]:
+    """Chunk already loaded documents (used to re-chunk on the fly in ablations)."""
+    return [c for doc_id, text in docs for c in chunk_document(doc_id, text, max_words=max_words, overlap=overlap)]
+
+
+def ingest(raw_dir: Path, out_path: Path, max_words: int, overlap: int) -> int:
     all_chunks = []
-    for path in files:
-        text = clean(READERS[path.suffix.lower()](path))
-        chunks = chunk_document(path.stem.lower(), text, max_words=max_words, overlap=overlap)
+    for doc_id, text in load_documents(raw_dir):
+        chunks = chunk_document(doc_id, text, max_words=max_words, overlap=overlap)
         names = [name for name, _ in split_sections(text)]
         numbers = [int(n.split()[1]) for n in names if n.startswith("Article")]
         annexes = sum(n.startswith("Annex") for n in names)
         span = f"Articles {numbers[0]}-{numbers[-1]}" if numbers else "no article found"
-        print(f"{path.name}: {len(text.split()):>7} words -> {len(chunks):>5} chunks | {span}, {annexes} annexes")
+        print(f"{doc_id}: {len(text.split()):>7} words -> {len(chunks):>5} chunks | {span}, {annexes} annexes")
         # Headings are detected in sequence; a hole means a heading was missed by the PDF extraction,
         # so its text is attached to the previous article.
         missing = sorted(set(range(numbers[0], numbers[-1] + 1)) - set(numbers)) if numbers else []

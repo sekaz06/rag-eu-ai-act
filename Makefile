@@ -7,7 +7,7 @@ ingest:
 	python -m ragbench.ingest
 
 eval:
-	python -m ragbench.eval.run --configs bm25 dense hybrid hybrid_rerank --k 5
+	python -m ragbench.eval.run --configs dense bm25 hybrid hybrid_rerank dense_rerank --k 5
 
 app:
 	streamlit run app/streamlit_app.py
