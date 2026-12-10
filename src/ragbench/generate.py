@@ -65,6 +65,22 @@ def make_llm(settings: Settings, model: str | None = None) -> LLM:
     return llm
 
 
+def llm_available(settings: Settings, timeout: float = 3.0) -> bool:
+    """True when the LLM endpoint answers; the app falls back to retrieval-only mode otherwise."""
+    if not settings.llm_base_url:
+        return False
+    from openai import OpenAI
+
+    try:
+        client = OpenAI(
+            base_url=settings.llm_base_url, api_key=settings.llm_api_key or "none", timeout=timeout, max_retries=0
+        )
+        client.models.list()
+        return True
+    except Exception:  # any failure (network, auth, bad URL) means "no LLM"
+        return False
+
+
 def is_refusal(text: str, language: str = "en") -> bool:
     """True when the answer contains the exact refusal sentence (case and final period ignored)."""
     return REFUSAL[language].rstrip(".").lower() in " ".join(text.lower().split())

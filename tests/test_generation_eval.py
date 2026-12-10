@@ -104,3 +104,12 @@ def test_evaluate_generation_with_fake_llm():
         "git_commit": "abc", "date": "2026-01-01T00:00:00", "judge_model": "fake", "judge_prompt_version": "v1",
     }  # fmt: skip
     assert "| correct refusal rate | 1 |" in render_report(records, meta)
+
+
+def test_llm_available_is_false_without_an_endpoint():
+    from ragbench.config import Settings
+    from ragbench.generate import llm_available
+
+    assert llm_available(Settings(llm_base_url="")) is False
+    # Nothing listens on this port: the check must fail fast instead of raising.
+    assert llm_available(Settings(llm_base_url="http://127.0.0.1:9/v1"), timeout=0.5) is False

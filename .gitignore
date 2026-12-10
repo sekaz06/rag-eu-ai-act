@@ -5,10 +5,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Data: raw documents and caches are not versioned
+# Data: raw PDFs and embedding caches are not versioned (the chunks are: public legal text)
 data/raw/*
 !data/raw/.gitkeep
 data/cache/
 results/*.json
 .DS_Store
-data/processed/*.jsonl

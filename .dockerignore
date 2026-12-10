@@ -1,0 +1,10 @@
+.git
+.venv
+.github
+data/raw
+data/cache
+results
+notebooks
+tests
+**/__pycache__
+.DS_Store
