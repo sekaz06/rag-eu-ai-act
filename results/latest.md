@@ -1,16 +1,16 @@
 ## Retrieval benchmark (n=236, k=5, 95% bootstrap CI)
 
-Setup: 808 chunks (250-word windows, overlap 50); embeddings `BAAI/bge-m3`; reranker `cross-encoder/ms-marco-MiniLM-L-6-v2`; `n_candidates` = 20; `rrf_k` = 60, dense weight = 0.5; commit `586a385-dirty`, 2026-12-10.
+Setup: 808 chunks (250-word windows, overlap 50); embeddings `BAAI/bge-m3`; reranker `cross-encoder/ms-marco-MiniLM-L-6-v2`; `n_candidates` = 20; `rrf_k` = 60, dense weight = 0.5; commit `c65346b`, 2026-12-11.
 
 Labels checked by hand: 4 of 236 questions.
 
 | config | recall@5 | hit@5 | mrr | ndcg@5 | latency (ms) |
 |---|---|---|---|---|---|
-| dense | 0.831 [0.787, 0.872] | 0.877 [0.835, 0.915] | 0.692 [0.643, 0.738] | 0.708 [0.664, 0.750] | 64 |
+| dense | 0.831 [0.787, 0.872] | 0.877 [0.835, 0.915] | 0.692 [0.643, 0.738] | 0.708 [0.664, 0.750] | 66 |
 | bm25 | 0.603 [0.543, 0.663] | 0.644 [0.585, 0.703] | 0.466 [0.411, 0.521] | 0.482 [0.429, 0.534] | <1 |
-| hybrid | 0.777 [0.727, 0.826] | 0.818 [0.767, 0.864] | 0.594 [0.542, 0.645] | 0.624 [0.576, 0.671] | 58 |
-| hybrid_rerank | 0.823 [0.778, 0.867] | 0.864 [0.818, 0.907] | 0.670 [0.620, 0.720] | 0.691 [0.646, 0.736] | 358 |
-| dense_rerank | 0.821 [0.775, 0.865] | 0.860 [0.814, 0.903] | 0.682 [0.632, 0.732] | 0.699 [0.653, 0.744] | 356 |
+| hybrid | 0.777 [0.727, 0.826] | 0.818 [0.767, 0.864] | 0.594 [0.542, 0.645] | 0.624 [0.576, 0.671] | 59 |
+| hybrid_rerank | 0.823 [0.778, 0.867] | 0.864 [0.818, 0.907] | 0.670 [0.620, 0.720] | 0.691 [0.646, 0.736] | 470 |
+| dense_rerank | 0.821 [0.775, 0.865] | 0.860 [0.814, 0.903] | 0.682 [0.632, 0.732] | 0.699 [0.653, 0.744] | 470 |
 
 ### Paired comparisons vs `dense` (difference, 95% CI, p-value)
 
