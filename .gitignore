@@ -11,3 +11,4 @@ data/raw/*
 data/cache/
 results/*.json
 .DS_Store
+results/generation-checkpoint.jsonl

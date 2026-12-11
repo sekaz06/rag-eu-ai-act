@@ -50,11 +50,12 @@ def build_messages(question: str, chunks: Sequence[Chunk], language: str = "en")
 LLM = Callable[[list[dict]], str]
 
 
-def make_llm(settings: Settings, model: str | None = None) -> LLM:
+def make_llm(settings: Settings, model: str | None = None, timeout: float | None = None) -> LLM:
     """Return ``llm(messages) -> text`` bound to the OpenAI-compatible endpoint of the settings."""
     from openai import OpenAI
 
-    client = OpenAI(base_url=settings.llm_base_url, api_key=settings.llm_api_key)
+    options = {} if timeout is None else {"timeout": timeout}
+    client = OpenAI(base_url=settings.llm_base_url, api_key=settings.llm_api_key, **options)
 
     def llm(messages: list[dict]) -> str:
         resp = client.chat.completions.create(

@@ -113,3 +113,17 @@ def test_llm_available_is_false_without_an_endpoint():
     assert llm_available(Settings(llm_base_url="")) is False
     # Nothing listens on this port: the check must fail fast instead of raising.
     assert llm_available(Settings(llm_base_url="http://127.0.0.1:9/v1"), timeout=0.5) is False
+
+
+def test_evaluate_generation_reuses_done_records_and_checkpoints_new_ones():
+    calls, saved = [], []
+
+    def llm(messages):
+        calls.append(messages)
+        return "Answer [1]."
+
+    done = {QUESTIONS[0]["id"]: {"id": QUESTIONS[0]["id"], "reused": True}}
+    records = evaluate_generation(QUESTIONS, retrieve=lambda q: SOURCES, llm=llm, done=done, on_record=saved.append)
+    assert records[0] == {"id": QUESTIONS[0]["id"], "reused": True}
+    assert len(calls) == len(QUESTIONS) - 1
+    assert saved == records[1:]

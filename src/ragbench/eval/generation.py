@@ -142,9 +142,16 @@ def evaluate_generation(
     language: str = "en",
     judge: LLM | None = None,
     verbose: bool = False,
+    done: dict[str, dict] | None = None,
+    on_record: Callable[[dict], None] | None = None,
 ) -> list[dict]:
+    """Answer and score every question. ``done`` holds records of an interrupted run (by question id),
+    which are reused as they are; ``on_record`` is called with each new record (checkpointing)."""
     records = []
     for i, q in enumerate(questions, start=1):
+        if done and q["id"] in done:
+            records.append(done[q["id"]])
+            continue
         sources = retrieve(q["question"])
         t0 = time.perf_counter()
         answer = llm(build_messages(q["question"], sources, language))
@@ -152,6 +159,8 @@ def evaluate_generation(
         record = evaluate_question(q, sources, answer, language, judge)
         record["latency_s"] = latency
         records.append(record)
+        if on_record:
+            on_record(record)
         if verbose:
             status = "refused" if record["refused"] else f"cites {record['cited']}"
             print(f"[{i}/{len(questions)}] {q['id']}: {status} ({latency:.1f}s)", flush=True)
@@ -218,6 +227,8 @@ def main() -> None:
     ap.add_argument("--judge-model", default=None, help="enable the LLM-judged faithfulness metric")
     ap.add_argument("--sample", type=int, default=None, help="evaluate a random subset of N questions (seed 0)")
     ap.add_argument("--out", type=Path, default=Path("results"))
+    ap.add_argument("--resume", action="store_true", help="reuse the answers of an interrupted run (checkpoint file)")
+    ap.add_argument("--timeout", type=float, default=300.0, help="seconds allowed per LLM call")
     add_setting_overrides(ap)
     args = ap.parse_args()
 
@@ -246,19 +257,38 @@ def main() -> None:
         judge_prompt_version=JUDGE_PROMPT_VERSION if args.judge_model else None,
         sample=args.sample,
     )
+    # Every answer is appended to a checkpoint file, so that a long local run can be interrupted and resumed.
+    args.out.mkdir(parents=True, exist_ok=True)
+    checkpoint = args.out / "generation-checkpoint.jsonl"
+    done: dict[str, dict] = {}
+    if args.resume and checkpoint.exists():
+        saved = [json.loads(line) for line in checkpoint.read_text(encoding="utf-8").splitlines() if line.strip()]
+        previous = saved[0].get("meta", {}) if saved else {}
+        if {**previous, "date": None} != {**meta, "date": None}:
+            print("WARNING the checkpoint was produced with another setup or commit: see its first line")
+        done = {r["id"]: r for r in saved[1:]}
+        print(f"Resuming: {len(done)} answer(s) reused from {checkpoint}")
+    else:
+        checkpoint.write_text(json.dumps({"meta": meta}, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    def save(record: dict) -> None:
+        with checkpoint.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
     retriever = build_retriever(args.config, chunks, s)
     records = evaluate_generation(
         questions,
         retrieve=lambda question: [chunks[i] for i, _ in retriever.search(question, args.k)],
-        llm=make_llm(s, llm_model),
+        llm=make_llm(s, llm_model, timeout=args.timeout),
         language=s.language,
-        judge=make_llm(s, args.judge_model) if args.judge_model else None,
+        judge=make_llm(s, args.judge_model, timeout=args.timeout) if args.judge_model else None,
         verbose=True,
+        done=done,
+        on_record=save,
     )
     report = render_report(records, meta)
     print("\n" + report)
 
-    args.out.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
     payload = {"meta": meta, "summary": summarize(records), "per_question": records}
     (args.out / f"generation-{stamp}.json").write_text(json.dumps(payload, ensure_ascii=False, indent=1))
