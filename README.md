@@ -14,9 +14,9 @@ questions with **bootstrap confidence intervals** and **paired significance test
 
 **Key findings** (details and files in [Results](#results)):
 
-- **Dense retrieval alone is the best configuration**: recall@5 = 0.831 [0.787, 0.872], against 0.603 for BM25.
-  Plain hybrid fusion is significantly *worse* than dense (−0.054 recall@5, p = 0.016), and a light cross-encoder
-  reranker brings no significant gain while being 7 times slower.
+- **Dense retrieval alone is the best configuration**: recall@5 = 0.839 [0.797, 0.879], against 0.603 for BM25.
+  Plain hybrid fusion is significantly *worse* than dense (−0.062 recall@5, p = 0.003), and a light cross-encoder
+  reranker brings no significant gain while being 5 times slower.
 - **The main failure mode is structural**: recitals (the preamble) are 38% of the corpus and outrank the articles
   they paraphrase. Removing them from the index raises recall@5 to 0.916 (+0.085, p < 0.001).
 - **Generation**: the local 3B model refuses 19 of 20 out-of-corpus questions and wrongly refuses 3.8% of the
@@ -147,7 +147,7 @@ python -m ragbench.eval.run --questions data/eval/questions_fr.jsonl --configs d
   at every run. A label only counts as verified once a human has read the article (`"verified": true`); the
   current count is printed in every report ("Labels checked by hand"). `python -m ragbench.eval.review` prints,
   for each unverified question, the labelled articles and the retrieved sections that are not labelled;
-  proposed corrections are tracked in [`data/eval/label_suggestions.md`](data/eval/label_suggestions.md).
+  the corrections applied so far are tracked in [`data/eval/label_suggestions.md`](data/eval/label_suggestions.md).
 - **Relevance unit**: the section (article or annex), not the chunk, so that different chunking strategies are
   compared fairly.
 - **Retrieval metrics**: Recall@k, Hit@k, MRR, nDCG@k, latency.
@@ -164,24 +164,24 @@ All numbers below are copied from the files in [`results/`](results), which are 
 
 ### Retrieval
 
-From [`results/latest.md`](results/latest.md) (n=236, k=5, 95% bootstrap CI; commit `c65346b`, 2026-12-11):
+From [`results/latest.md`](results/latest.md) (n=236, k=5, 95% bootstrap CI; commit `af7cdb5`, 2026-12-11):
 
 | config | recall@5 | hit@5 | mrr | ndcg@5 | latency (ms) |
 |---|---|---|---|---|---|
-| **dense** | 0.831 [0.787, 0.872] | 0.877 [0.835, 0.915] | 0.692 [0.643, 0.738] | 0.708 [0.664, 0.750] | 66 |
-| bm25 | 0.603 [0.543, 0.663] | 0.644 [0.585, 0.703] | 0.466 [0.411, 0.521] | 0.482 [0.429, 0.534] | <1 |
-| hybrid | 0.777 [0.727, 0.826] | 0.818 [0.767, 0.864] | 0.594 [0.542, 0.645] | 0.624 [0.576, 0.671] | 59 |
-| hybrid_rerank | 0.823 [0.778, 0.867] | 0.864 [0.818, 0.907] | 0.670 [0.620, 0.720] | 0.691 [0.646, 0.736] | 470 |
-| dense_rerank | 0.821 [0.775, 0.865] | 0.860 [0.814, 0.903] | 0.682 [0.632, 0.732] | 0.699 [0.653, 0.744] | 470 |
+| **dense** | 0.839 [0.797, 0.879] | 0.894 [0.856, 0.932] | 0.711 [0.664, 0.757] | 0.720 [0.678, 0.761] | 67 |
+| bm25 | 0.603 [0.543, 0.662] | 0.648 [0.589, 0.708] | 0.477 [0.421, 0.532] | 0.488 [0.435, 0.540] | <1 |
+| hybrid | 0.776 [0.727, 0.825] | 0.826 [0.775, 0.873] | 0.608 [0.556, 0.659] | 0.630 [0.583, 0.676] | 60 |
+| hybrid_rerank | 0.819 [0.773, 0.862] | 0.864 [0.818, 0.907] | 0.679 [0.629, 0.729] | 0.695 [0.650, 0.740] | 360 |
+| dense_rerank | 0.817 [0.770, 0.861] | 0.860 [0.814, 0.903] | 0.691 [0.641, 0.740] | 0.702 [0.656, 0.748] | 368 |
 
 Paired comparisons against `dense` (difference, 95% CI, p-value):
 
 | config | recall@5 | mrr |
 |---|---|---|
-| bm25 | -0.227 [-0.290, -0.165] p<0.001 | -0.225 [-0.283, -0.169] p<0.001 |
-| hybrid | -0.054 [-0.100, -0.011] p=0.016 | -0.097 [-0.143, -0.053] p<0.001 |
-| hybrid_rerank | -0.007 [-0.056, +0.042] p=0.776 | -0.021 [-0.070, +0.028] p=0.391 |
-| dense_rerank | -0.009 [-0.061, +0.041] p=0.737 | -0.010 [-0.058, +0.038] p=0.693 |
+| bm25 | -0.236 [-0.297, -0.175] p<0.001 | -0.234 [-0.291, -0.178] p<0.001 |
+| hybrid | -0.062 [-0.105, -0.022] p=0.003 | -0.103 [-0.148, -0.059] p<0.001 |
+| hybrid_rerank | -0.020 [-0.067, +0.028] p=0.414 | -0.031 [-0.080, +0.017] p=0.208 |
+| dense_rerank | -0.022 [-0.072, +0.027] p=0.385 | -0.020 [-0.069, +0.028] p=0.415 |
 
 How to read this:
 
@@ -190,7 +190,7 @@ How to read this:
   paraphrases or definitions worded differently from the legal text), so giving it half of the vote in the fusion
   pulls good dense results down. The difference is significant on all four metrics.
 - **The light reranker does not pay for itself.** With `ms-marco-MiniLM-L-6-v2`, the reranked configurations are
-  statistically indistinguishable from `dense` while being about 7 times slower (470 ms vs 66 ms per query on the
+  statistically indistinguishable from `dense` while being about 5 times slower (about 360 ms vs 67 ms per query on the
   laptop). This says nothing about the larger multilingual `bge-reranker-v2-m3`, which has not been benchmarked
   yet (see [`notebooks/rerank_gpu.ipynb`](notebooks/rerank_gpu.ipynb)).
 
@@ -201,18 +201,18 @@ top 5) by the section ranked first. Full report: [`results/error_analysis.md`](r
 
 | config | misses | recital instead of article | neighbouring article | other article | wrong document |
 |---|---|---|---|---|---|
-| dense | 29 (12.3%) | 13 | 3 | 12 | 1 |
-| bm25 | 84 (35.6%) | 35 | 9 | 26 | 14 |
-| hybrid | 43 (18.2%) | 18 | 5 | 15 | 5 |
+| dense | 25 (10.6%) | 12 | 3 | 9 | 1 |
+| bm25 | 83 (35.2%) | 35 | 9 | 25 | 14 |
+| hybrid | 41 (17.4%) | 17 | 5 | 14 | 5 |
 | hybrid_rerank | 32 (13.6%) | 19 | 2 | 7 | 4 |
 | dense_rerank | 33 (14.0%) | 21 | 2 | 7 | 3 |
 
 - **Recitals crowd out the articles.** The preamble of each regulation restates the articles in plainer language.
   Recital chunks are 310 of the 808 chunks (38%) and about 41% of everything `dense` retrieves, and a recital
-  ranked first explains 13 of its 29 misses. The rerankers make this worse (19 and 21 misses of this kind): they
+  ranked first explains 12 of its 25 misses. The rerankers make this worse (19 and 21 misses of this kind): they
   prefer the explanatory wording of the recitals to the normative wording of the articles.
-- **Definitions and paraphrases are the hard question types** for `dense`: 22% and 17% of misses, against 7% for
-  `factual` and `multi_article` questions. Definitions all live in one long article per regulation (Article 3 of
+- **Definitions and paraphrases are the hard question types** for `dense`: 22% and 16% of misses, against 3% for
+  `factual` and 7% for `multi_article` questions. Definitions all live in one long article per regulation (Article 3 of
   the AI Act, Article 4 of the GDPR), which is split into many chunks that compete with the article that actually
   uses the term (e.g. "binding corporate rules" retrieves GDPR Article 47 instead of the definition in Article 4).
 - **BM25 misses 60% of the definitions and 48% of the paraphrases**, and is the only configuration that often
@@ -223,7 +223,8 @@ top 5) by the section ranked first. Full report: [`results/error_analysis.md`](r
 ### Ablations
 
 `python -m ragbench.eval.sweep` changes one setting at a time and compares each value with `dense` on the same
-questions. Full tables: [`results/ablations.md`](results/ablations.md) (commit `2a15b50`).
+questions. Full tables: [`results/ablations.md`](results/ablations.md) (commit `2a15b50`). This run predates the 9
+label corrections applied afterwards, so its `dense` baseline (0.831) differs slightly from the table above (0.839).
 
 | Setting changed | recall@5 | Δ recall@5 vs `dense` | Δ MRR vs `dense` |
 |---|---|---|---|
@@ -257,7 +258,7 @@ questions. Full tables: [`results/ablations.md`](results/ablations.md) (commit `
 
 `python -m ragbench.eval.generation --config dense --k 5` sends all 256 questions through retrieval and the LLM.
 From [`results/generation-latest.md`](results/generation-latest.md) (`qwen2.5:3b-instruct`, temperature 0, commit
-`b02d1ec`):
+`b02d1ec`; this run also predates the 9 label corrections, which concern 9 of the 256 questions):
 
 | metric | n | value | what it measures |
 |---|---|---|---|
@@ -286,7 +287,7 @@ From [`results/generation-latest.md`](results/generation-latest.md) (`qwen2.5:3b
   printed in every report). The 201 questions added to reach this size were drafted with the help of an LLM; their
   labels are backed by verbatim quotes checked automatically, which proves that the labelled article contains the
   quote, not that no other article also answers the question.
-  [`data/eval/label_suggestions.md`](data/eval/label_suggestions.md) lists 9 proposed corrections awaiting review.
+  [`data/eval/label_suggestions.md`](data/eval/label_suggestions.md) lists the 9 corrections applied so far.
 - **No held-out set.** Ablations are read on the same questions as the main benchmark, so the gain from removing
   the recitals is an optimistic estimate.
 - **One reranker, on CPU.** Only the small English MS MARCO cross-encoder was benchmarked.

@@ -1,14 +1,14 @@
 ## Retrieval error analysis (n=236, miss = no relevant article in the top 5)
 
-Source: `retrieval-20261211-030744.json`. A miss is classified by the section ranked first.
+Source: `retrieval-20261211-085931.json`. A miss is classified by the section ranked first.
 
 ### Misses per configuration, by error category
 
 | config | misses | recital instead of article | neighbouring article | other article | wrong document |
 |---|---|---|---|---|---|
-| dense | 29 (12.3%) | 13 | 3 | 12 | 1 |
-| bm25 | 84 (35.6%) | 35 | 9 | 26 | 14 |
-| hybrid | 43 (18.2%) | 18 | 5 | 15 | 5 |
+| dense | 25 (10.6%) | 12 | 3 | 9 | 1 |
+| bm25 | 83 (35.2%) | 35 | 9 | 25 | 14 |
+| hybrid | 41 (17.4%) | 17 | 5 | 14 | 5 |
 | hybrid_rerank | 32 (13.6%) | 19 | 2 | 7 | 4 |
 | dense_rerank | 33 (14.0%) | 21 | 2 | 7 | 3 |
 
@@ -16,9 +16,9 @@ Source: `retrieval-20261211-030744.json`. A miss is classified by the section ra
 
 | config | definition | factual | multi_article | paraphrase |
 |---|---|---|---|---|
-| dense | 9/40 (22%) | 6/87 (7%) | 3/45 (7%) | 11/64 (17%) |
-| bm25 | 24/40 (60%) | 14/87 (16%) | 15/45 (33%) | 31/64 (48%) |
-| hybrid | 15/40 (38%) | 5/87 (6%) | 7/45 (16%) | 16/64 (25%) |
+| dense | 9/40 (22%) | 3/87 (3%) | 3/45 (7%) | 10/64 (16%) |
+| bm25 | 24/40 (60%) | 13/87 (15%) | 15/45 (33%) | 31/64 (48%) |
+| hybrid | 15/40 (38%) | 4/87 (5%) | 7/45 (16%) | 15/64 (23%) |
 | hybrid_rerank | 11/40 (28%) | 4/87 (5%) | 2/45 (4%) | 15/64 (23%) |
 | dense_rerank | 10/40 (25%) | 4/87 (5%) | 2/45 (4%) | 17/64 (27%) |
 
@@ -26,20 +26,20 @@ Source: `retrieval-20261211-030744.json`. A miss is classified by the section ra
 
 | category | definition | factual | multi_article | paraphrase |
 |---|---|---|---|---|
-| recital instead of article | 4 | 1 | 1 | 7 |
+| recital instead of article | 4 | 0 | 1 | 7 |
 | neighbouring article | 1 | 2 | 0 | 0 |
-| other article | 4 | 3 | 2 | 3 |
+| other article | 4 | 1 | 2 | 2 |
 | wrong document | 0 | 0 | 0 | 1 |
 
 ### Share of recital (preamble) chunks among all retrieved chunks
 
 | config | recital chunks |
 |---|---|
-| dense | 40.7% |
+| dense | 40.6% |
 | bm25 | 39.4% |
-| hybrid | 41.5% |
-| hybrid_rerank | 41.1% |
-| dense_rerank | 42.3% |
+| hybrid | 41.4% |
+| hybrid_rerank | 40.9% |
+| dense_rerank | 42.1% |
 
 ### Questions missed by all 5 configurations (11)
 
@@ -79,8 +79,8 @@ Source: `retrieval-20261211-030744.json`. A miss is classified by the section ra
 
 ### Misses per configuration
 
-- `dense` (29): a03, a16, a21, g11, g15, a32, a33, a36, a38, a41, a57, a61, a67, a84, a90, a92, x19, g26, g28, g37, g38, g69, g71, g74, g83, g84, g92, x42, x44
-- `bm25` (84): a01, a03, a06, a15, a18, a20, a21, g05, g08, g09, g11, g17, g22, a25, a26, a27, a32, a33, a34, a36, a37, a41, a43, a44, a50, a61, a67, a76, a77, a78, a88, a90, a91, a92, a95, a96, a97, x13, x19, g24, g25, g26, g27, g28, g29, g30, g31, g32, g37, g39, g40, g42, g48, g58, g64, g67, g69, g71, g74, g76, g77, g78, g83, g84, g85, g86, g88, g89, g90, g93, g95, x20, x23, x26, x27, x28, x30, x32, x34, x36, x40, x41, x42, x44
-- `hybrid` (43): a03, a06, a18, a21, g05, g11, x01, a26, a27, a32, a33, a36, a41, a61, a67, a77, a90, a92, a95, x19, g25, g26, g27, g28, g30, g31, g32, g37, g42, g71, g74, g77, g78, g83, g84, g85, g86, g93, x32, x34, x41, x42, x44
+- `dense` (25): a03, a16, a21, g11, g15, a32, a33, a36, a38, a41, a61, a90, a92, x19, g26, g28, g37, g38, g71, g74, g83, g84, g92, x42, x44
+- `bm25` (83): a01, a03, a06, a15, a18, a20, a21, g05, g08, g09, g11, g17, g22, a25, a26, a27, a32, a33, a34, a36, a37, a41, a43, a44, a50, a61, a76, a77, a78, a88, a90, a91, a92, a95, a96, a97, x13, x19, g24, g25, g26, g27, g28, g29, g30, g31, g32, g37, g39, g40, g42, g48, g58, g64, g67, g69, g71, g74, g76, g77, g78, g83, g84, g85, g86, g88, g89, g90, g93, g95, x20, x23, x26, x27, x28, x30, x32, x34, x36, x40, x41, x42, x44
+- `hybrid` (41): a03, a06, a18, a21, g05, g11, x01, a26, a27, a32, a33, a36, a41, a61, a90, a92, a95, x19, g25, g26, g27, g28, g30, g31, g32, g37, g42, g71, g74, g77, g78, g83, g84, g85, g86, g93, x32, x34, x41, x42, x44
 - `hybrid_rerank` (32): a03, a15, a16, a20, g09, a27, a29, a32, a34, a36, a39, a61, a69, a90, a92, x04, x19, g25, g27, g30, g31, g37, g69, g71, g74, g77, g83, g84, g88, g89, g93, g95
 - `dense_rerank` (33): a03, a15, a16, a20, g09, g17, a27, a32, a34, a36, a39, a61, a69, a90, a97, x04, x19, g25, g27, g30, g31, g37, g69, g71, g74, g77, g78, g83, g84, g88, g89, g93, g95
