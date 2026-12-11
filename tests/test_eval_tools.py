@@ -64,3 +64,18 @@ def test_sweep_settings():
     s = settings_for(base, "chunking", "150/30")
     assert (s.max_words, s.overlap_words) == (150, 30)
     assert settings_for(base, "rrf_k", 10) == dataclasses.replace(base, rrf_k=10)
+
+
+def test_release_components_keeps_only_the_base_corpus_and_model():
+    from ragbench.eval.sweep import release_components
+
+    cache = {
+        ("bm25", 1, "en"): "a",
+        ("dense", 1, "m"): "b",
+        ("dense", 2, "m"): "c",
+        ("dense", 1, "other"): "d",
+        ("bm25", 2, "en"): "e",
+        ("cross_encoder", "r"): "f",
+    }
+    release_components(cache, keep_corpus=1, keep_model="m")
+    assert set(cache) == {("bm25", 1, "en"), ("dense", 1, "m"), ("cross_encoder", "r")}

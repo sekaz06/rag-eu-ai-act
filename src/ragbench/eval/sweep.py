@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import gc
 import json
 import time
 from pathlib import Path
@@ -44,6 +45,23 @@ GRIDS: dict[str, tuple[str, list]] = {
 BASELINE = "dense (baseline)"
 
 
+def release_components(cache: dict, keep_corpus: int, keep_model: str) -> None:
+    """Drop cached retrievers built for another corpus or embedding model, to bound memory use."""
+    for key in list(cache):
+        other_corpus = key[0] in ("bm25", "dense") and key[1] != keep_corpus
+        other_model = key[0] == "dense" and key[2] != keep_model
+        if other_corpus or other_model:
+            del cache[key]
+    gc.collect()
+    try:
+        import torch
+
+        if torch.backends.mps.is_available():
+            torch.mps.empty_cache()
+    except ImportError:
+        pass
+
+
 def settings_for(base, param: str, value):
     """Settings with one parameter changed."""
     if param == "recitals":
@@ -70,7 +88,6 @@ def main() -> None:
     meta = run_metadata(base, args.k, questions, base_chunks, questions_file=str(args.questions), params=args.params)
 
     cache: dict = {}
-    corpora = [base_chunks]  # keep every corpus alive: the component cache is keyed by corpus identity
     baseline = evaluate("dense", base_chunks, questions, args.k, base, cache)
 
     sections, payload = [], {"meta": meta, "baseline": baseline, "sweeps": {}}
@@ -82,12 +99,12 @@ def main() -> None:
             chunks = base_chunks
             if param == "chunking":
                 chunks = load_corpus(s, base.chunks_path, rechunk=True)
-                corpora.append(chunks)
             elif param == "recitals" and value == "drop":
                 chunks = [c for c in base_chunks if c.section != "preambule"]
-                corpora.append(chunks)
             print(f"{param} = {value} ({config}, {len(chunks)} chunks)", flush=True)
             results[f"{config}, {param} = {value}"] = evaluate(config, chunks, questions, args.k, s, cache)
+            # One model per corpus would not fit in memory on a laptop; freed before `chunks` is rebound.
+            release_components(cache, id(base_chunks), base.embedding_model)
         tables = render_tables(results).replace("\n### Paired", "\n#### Paired")
         sections.append(f"### `{param}` (swept on `{config}`)\n\n{tables}")
         payload["sweeps"][param] = {"config": config, "results": results}
