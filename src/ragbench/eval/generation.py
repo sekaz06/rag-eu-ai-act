@@ -206,7 +206,8 @@ def render_report(records: Sequence[dict], meta: dict) -> str:
     title = f"## Generation benchmark (config `{meta['config']}`, k={meta['k']}, LLM `{meta['llm_model']}`)"
     setup = (
         f"Setup: {n_in} in-corpus and {len(records) - n_in} out-of-corpus questions; embeddings "
-        f"`{meta['embedding_model']}`; temperature {meta['llm_temperature']:g}; "
+        f"`{meta['embedding_model']}`; temperature {meta['llm_temperature']:g}, answers capped at "
+        f"{meta.get('llm_max_tokens', 'unlimited')} tokens; "
         f"commit `{meta['git_commit']}`, {meta['date'][:10]}. Mean [95% bootstrap CI] over the n questions "
         "each metric applies to; citation metrics are computed on non-refused answers."
     )
@@ -253,6 +254,7 @@ def main() -> None:
         llm_model=llm_model,
         llm_base_url=s.llm_base_url,
         llm_temperature=s.llm_temperature,
+        llm_max_tokens=s.llm_max_tokens,
         judge_model=args.judge_model,
         judge_prompt_version=JUDGE_PROMPT_VERSION if args.judge_model else None,
         sample=args.sample,

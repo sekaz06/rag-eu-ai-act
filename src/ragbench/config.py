@@ -44,6 +44,8 @@ class Settings:
     llm_api_key: str = _env("LLM_API_KEY", "ollama")
     llm_model: str = _env("LLM_MODEL", "qwen2.5:7b-instruct")
     llm_temperature: float = float(_env("LLM_TEMPERATURE", "0.0"))
+    # Upper bound on the answer length: a small model can loop on the same sentence forever.
+    llm_max_tokens: int = int(_env("LLM_MAX_TOKENS", "1024"))
 
     def __post_init__(self) -> None:
         if self.language not in SUPPORTED_LANGUAGES:

@@ -59,7 +59,10 @@ def make_llm(settings: Settings, model: str | None = None, timeout: float | None
 
     def llm(messages: list[dict]) -> str:
         resp = client.chat.completions.create(
-            model=model or settings.llm_model, messages=messages, temperature=settings.llm_temperature
+            model=model or settings.llm_model,
+            messages=messages,
+            temperature=settings.llm_temperature,
+            max_tokens=settings.llm_max_tokens,
         )
         return resp.choices[0].message.content or ""
 
