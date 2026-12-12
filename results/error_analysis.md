@@ -1,6 +1,6 @@
 ## Retrieval error analysis (n=236, miss = no relevant article in the top 5)
 
-Source: `retrieval-20261211-085931.json`. A miss is classified by the section ranked first.
+Source: `retrieval-20261212-030816.json`. A miss is classified by the section ranked first.
 
 ### Misses per configuration, by error category
 
