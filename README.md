@@ -16,9 +16,9 @@ questions with **bootstrap confidence intervals** and **paired significance test
 
 - **Dense retrieval alone is the best configuration**: recall@5 = 0.839 [0.797, 0.879], against 0.603 for BM25.
   Plain hybrid fusion is significantly *worse* than dense (−0.062 recall@5, p = 0.003), and a light cross-encoder
-  reranker brings no significant gain while being 5 times slower.
+  reranker brings no significant gain while being 7 to 8 times slower.
 - **The main failure mode is structural**: recitals (the preamble) are 38% of the corpus and outrank the articles
-  they paraphrase. Removing them from the index raises recall@5 to 0.916 (+0.085, p < 0.001).
+  they paraphrase. Removing them from the index raises recall@5 to 0.917 (+0.078, p < 0.001).
 - **Generation**: the local 3B model refuses 19 of 20 out-of-corpus questions and wrongly refuses 3.8% of the
   in-corpus ones, but 30% of its answers carry no citation marker.
 
@@ -105,7 +105,7 @@ The repository deploys as it is on [Streamlit Community Cloud](https://share.str
 `app/streamlit_app.py` as the entry point and paste [`deploy/streamlit/secrets.example.toml`](deploy/streamlit/secrets.example.toml)
 into the app secrets. The free tier has little memory, so the demo uses **lighter models than the benchmark**
 (`bge-small-en-v1.5` embeddings, whose corpus embeddings are versioned in `data/cache/` for a fast start): its
-retrieval is weaker than the `bge-m3` numbers reported below (recall@5 of 0.727 against 0.831 in the ablations).
+retrieval is weaker than the `bge-m3` numbers reported below (recall@5 of 0.736 against 0.839 in the ablations).
 
 ### Settings
 
@@ -172,15 +172,15 @@ All numbers below are copied from the files in [`results/`](results), which are 
 
 ### Retrieval
 
-From [`results/latest.md`](results/latest.md) (n=236, k=5, 95% bootstrap CI; commit `af7cdb5`, 2026-12-11):
+From [`results/latest.md`](results/latest.md) (n=236, k=5, 95% bootstrap CI; commit `9fb122e`, 2026-12-12):
 
 | config | recall@5 | hit@5 | mrr | ndcg@5 | latency (ms) |
 |---|---|---|---|---|---|
 | **dense** | 0.839 [0.797, 0.879] | 0.894 [0.856, 0.932] | 0.711 [0.664, 0.757] | 0.720 [0.678, 0.761] | 67 |
 | bm25 | 0.603 [0.543, 0.662] | 0.648 [0.589, 0.708] | 0.477 [0.421, 0.532] | 0.488 [0.435, 0.540] | <1 |
-| hybrid | 0.776 [0.727, 0.825] | 0.826 [0.775, 0.873] | 0.608 [0.556, 0.659] | 0.630 [0.583, 0.676] | 60 |
-| hybrid_rerank | 0.819 [0.773, 0.862] | 0.864 [0.818, 0.907] | 0.679 [0.629, 0.729] | 0.695 [0.650, 0.740] | 360 |
-| dense_rerank | 0.817 [0.770, 0.861] | 0.860 [0.814, 0.903] | 0.691 [0.641, 0.740] | 0.702 [0.656, 0.748] | 368 |
+| hybrid | 0.776 [0.727, 0.825] | 0.826 [0.775, 0.873] | 0.608 [0.556, 0.659] | 0.630 [0.583, 0.676] | 59 |
+| hybrid_rerank | 0.819 [0.773, 0.862] | 0.864 [0.818, 0.907] | 0.679 [0.629, 0.729] | 0.695 [0.650, 0.740] | 560 |
+| dense_rerank | 0.817 [0.770, 0.861] | 0.860 [0.814, 0.903] | 0.691 [0.641, 0.740] | 0.702 [0.656, 0.748] | 495 |
 
 Paired comparisons against `dense` (difference, 95% CI, p-value):
 
@@ -198,7 +198,7 @@ How to read this:
   paraphrases or definitions worded differently from the legal text), so giving it half of the vote in the fusion
   pulls good dense results down. The difference is significant on all four metrics.
 - **The light reranker does not pay for itself.** With `ms-marco-MiniLM-L-6-v2`, the reranked configurations are
-  statistically indistinguishable from `dense` while being about 5 times slower (about 360 ms vs 67 ms per query on the
+  statistically indistinguishable from `dense` while being 7 to 8 times slower (about 500–560 ms vs 67 ms per query on the
   laptop). This says nothing about the larger multilingual `bge-reranker-v2-m3`, which has not been benchmarked
   yet (see [`notebooks/rerank_gpu.ipynb`](notebooks/rerank_gpu.ipynb)).
 
@@ -231,58 +231,57 @@ top 5) by the section ranked first. Full report: [`results/error_analysis.md`](r
 ### Ablations
 
 `python -m ragbench.eval.sweep` changes one setting at a time and compares each value with `dense` on the same
-questions. Full tables: [`results/ablations.md`](results/ablations.md) (commit `2a15b50`). This run predates the 9
-label corrections applied afterwards, so its `dense` baseline (0.831) differs slightly from the table above (0.839).
+questions. Full tables: [`results/ablations.md`](results/ablations.md) (commit `55e5e60`).
 
 | Setting changed | recall@5 | Δ recall@5 vs `dense` | Δ MRR vs `dense` |
 |---|---|---|---|
-| `dense` (baseline) | 0.831 | | |
-| `dense`, recitals removed from the index | 0.916 | +0.085 [+0.054, +0.120] p<0.001 | +0.140 [+0.111, +0.171] p<0.001 |
-| `dense`, chunks of 150 words (overlap 30) | 0.854 | +0.023 [-0.011, +0.059] p=0.207 | +0.016 [-0.019, +0.051] p=0.364 |
-| `dense`, chunks of 400 words (overlap 80) | 0.853 | +0.023 [-0.010, +0.056] p=0.190 | +0.015 [-0.020, +0.050] p=0.400 |
-| `dense`, `bge-small-en-v1.5` embeddings | 0.727 | -0.103 [-0.148, -0.061] p<0.001 | -0.085 [-0.127, -0.043] p<0.001 |
-| `hybrid`, dense weight 0.3 | 0.714 | -0.117 [-0.171, -0.064] p<0.001 | -0.131 [-0.183, -0.080] p<0.001 |
-| `hybrid`, dense weight 0.5 (plain RRF) | 0.777 | -0.054 [-0.100, -0.011] p=0.016 | -0.097 [-0.143, -0.053] p<0.001 |
-| `hybrid`, dense weight 0.7 | 0.807 | -0.023 [-0.059, +0.011] p=0.189 | -0.068 [-0.106, -0.032] p<0.001 |
-| `hybrid`, dense weight 0.9 | 0.845 | +0.015 [-0.007, +0.039] p=0.209 | -0.026 [-0.052, +0.000] p=0.053 |
-| `hybrid`, `rrf_k` = 10 | 0.796 | -0.035 [-0.076, +0.006] p=0.096 | -0.090 [-0.135, -0.048] p<0.001 |
-| `hybrid`, `n_candidates` = 10 | 0.807 | -0.023 [-0.063, +0.016] p=0.255 | -0.081 [-0.124, -0.040] p<0.001 |
-| `hybrid`, `n_candidates` = 100 | 0.769 | -0.061 [-0.112, -0.012] p=0.014 | -0.093 [-0.141, -0.047] p<0.001 |
+| `dense` (baseline) | 0.839 | | |
+| `dense`, recitals removed from the index | 0.917 | +0.078 [+0.049, +0.110] p<0.001 | +0.138 [+0.109, +0.169] p<0.001 |
+| `dense`, chunks of 150 words (overlap 30) | 0.862 | +0.023 [-0.011, +0.059] p=0.207 | +0.014 [-0.021, +0.048] p=0.437 |
+| `dense`, chunks of 400 words (overlap 80) | 0.855 | +0.016 [-0.016, +0.049] p=0.360 | +0.012 [-0.024, +0.047] p=0.505 |
+| `dense`, `bge-small-en-v1.5` embeddings | 0.736 | -0.103 [-0.147, -0.060] p<0.001 | -0.093 [-0.136, -0.050] p<0.001 |
+| `hybrid`, dense weight 0.3 | 0.713 | -0.125 [-0.177, -0.074] p<0.001 | -0.138 [-0.191, -0.088] p<0.001 |
+| `hybrid`, dense weight 0.5 (plain RRF) | 0.776 | -0.062 [-0.105, -0.022] p=0.003 | -0.103 [-0.148, -0.059] p<0.001 |
+| `hybrid`, dense weight 0.7 | 0.811 | -0.028 [-0.061, +0.004] p=0.086 | -0.071 [-0.107, -0.036] p<0.001 |
+| `hybrid`, dense weight 0.9 | 0.851 | +0.012 [-0.008, +0.035] p=0.273 | -0.030 [-0.056, -0.006] p=0.011 |
+| `hybrid`, `rrf_k` = 10 | 0.797 | -0.041 [-0.080, -0.004] p=0.031 | -0.095 [-0.139, -0.054] p<0.001 |
+| `hybrid`, `n_candidates` = 10 | 0.809 | -0.030 [-0.067, +0.006] p=0.105 | -0.087 [-0.129, -0.047] p<0.001 |
+| `hybrid`, `n_candidates` = 100 | 0.768 | -0.070 [-0.117, -0.025] p=0.003 | -0.098 [-0.145, -0.053] p<0.001 |
 
-- **Removing the recitals is the only change that significantly improves on `dense`** (+8.5 points of recall@5,
+- **Removing the recitals is the only change that significantly improves on `dense`** (+7.8 points of recall@5,
   +14 points of MRR). It confirms the error analysis. Two caveats: the labels only point to articles and annexes,
   so this measure cannot credit a recital that would have answered the question; and the effect was found and
   measured on the same questions. The published index still contains the recitals; filtering or down-weighting
   them is the first next step.
-- **The more weight dense gets in the fusion, the better.** At 0.9 the hybrid is on par with `dense` (not
-  significantly different), at 0.3 it loses 12 points of recall. BM25 adds no measurable value here.
+- **The more weight dense gets in the fusion, the better.** At 0.9 the hybrid is on par with `dense` on recall (not
+  significantly different, with a slightly lower MRR), at 0.3 it loses 12.5 points of recall. BM25 adds no measurable value here.
 - **`rrf_k` and the candidate pool barely matter**: `rrf_k` = 30, 60 and 100 give identical scores, and a larger
   pool does not help the hybrid.
 - **Chunk size is not the bottleneck**: 150- and 400-word chunks are both within noise of the 250-word default.
 - **The embedding model matters most**: the small English model loses 10 points of recall against `bge-m3`,
-  for a query latency of 23 ms instead of 65–79 ms.
+  for a query latency of 17 ms instead of 64–78 ms.
 
 ### Generation
 
 `python -m ragbench.eval.generation --config dense --k 5` sends all 256 questions through retrieval and the LLM.
 From [`results/generation-latest.md`](results/generation-latest.md) (`qwen2.5:3b-instruct`, temperature 0, commit
-`b02d1ec`; this run also predates the 9 label corrections, which concern 9 of the 256 questions):
+`d80abec`):
 
 | metric | n | value | what it measures |
 |---|---|---|---|
 | correct refusal rate | 20 | 0.950 [0.850, 1.000] | out-of-corpus questions refused (higher = better) |
 | false refusal rate | 236 | 0.038 [0.017, 0.064] | in-corpus questions refused (lower = better) |
-| false refusal rate, relevant article retrieved | 207 | 0.029 [0.010, 0.053] | same, restricted to questions where retrieval found a relevant article |
-| answers with a citation | 228 | 0.697 [0.640, 0.759] | answers containing at least one `[n]` |
-| citation validity | 159 | 0.993 [0.983, 1.000] | cited numbers that exist among the k sources |
-| citation precision | 158 | 0.740 [0.676, 0.803] | cited sources that come from a relevant article |
+| false refusal rate, relevant article retrieved | 211 | 0.028 [0.009, 0.052] | same, restricted to questions where retrieval found a relevant article |
+| answers with a citation | 228 | 0.702 [0.645, 0.759] | answers containing at least one `[n]` |
+| citation validity | 160 | 0.993 [0.984, 1.000] | cited numbers that exist among the k sources |
+| citation precision | 159 | 0.755 [0.691, 0.817] | cited sources that come from a relevant article |
 | article mention | 227 | 0.568 [0.507, 0.634] | answers naming a relevant article number |
 
 - **Refusals work**: 19 of the 20 out-of-corpus questions are refused, and only 9 of the 236 in-corpus questions
   are refused by mistake. With 20 out-of-corpus questions the interval on the refusal rate is wide.
 - **Citations are the weak point of the small model.** Three answers in ten contain no `[n]` marker at all (the
   model sometimes writes the article name in brackets instead, as in the screenshot above). When it does cite,
-  the numbers almost always exist (99%), and 74% of the cited passages come from a relevant article.
+  the numbers almost always exist (99%), and about 75% of the cited passages come from a relevant article.
 - These metrics check the form of the answer (refusal, citations, article named), not whether it is legally
   correct. The LLM-judged faithfulness metric is implemented (`--judge-model`) but has not been run: judging a
   3B model with itself would not be informative, and no larger judge fits on the laptop.
