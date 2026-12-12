@@ -99,6 +99,14 @@ The image is built and published by GitHub Actions when the code, the app or the
 embedding model and the precomputed embeddings, so it starts without downloading anything. The files of the
 Hugging Face Space (which simply reuses this image) are in [`deploy/space/`](deploy/space).
 
+### Hosted demo (Streamlit Community Cloud)
+
+The repository deploys as it is on [Streamlit Community Cloud](https://share.streamlit.io): choose
+`app/streamlit_app.py` as the entry point and paste [`deploy/streamlit/secrets.example.toml`](deploy/streamlit/secrets.example.toml)
+into the app secrets. The free tier has little memory, so the demo uses **lighter models than the benchmark**
+(`bge-small-en-v1.5` embeddings, whose corpus embeddings are versioned in `data/cache/` for a fast start): its
+retrieval is weaker than the `bge-m3` numbers reported below (recall@5 of 0.727 against 0.831 in the ablations).
+
 ### Settings
 
 All settings are environment variables (see `src/ragbench/config.py`); the evaluation scripts also accept them as
@@ -322,6 +330,6 @@ tests/            unit tests (GitHub Actions CI)
 data/eval/        annotated questions (EN and FR), label suggestions
 data/processed/   the chunked corpus
 notebooks/        Colab notebook for the large reranker on a GPU
-deploy/space/     Hugging Face Space files
+deploy/           settings of the hosted demo (Streamlit Cloud), Hugging Face Space files
 results/          benchmark outputs (JSON per question, Markdown reports)
 ```

@@ -4,17 +4,28 @@ Without a reachable LLM endpoint (LLM_BASE_URL / LLM_API_KEY / LLM_MODEL), the a
 retrieval-only mode: it shows the passages found instead of a generated answer.
 """
 
+import os
+
 import streamlit as st
 
-from ragbench.config import get_settings
-from ragbench.generate import generate_answer, llm_available
-from ragbench.pipeline import CONFIGS, get_pipeline
+# Streamlit Community Cloud passes settings as secrets: expose them as the environment variables
+# read by ragbench.config (which is why this runs before the ragbench imports).
+try:
+    for _name, _value in st.secrets.items():
+        if isinstance(_value, str):
+            os.environ.setdefault(_name, _value)
+except Exception:  # no secrets file: local run or Docker, settings come from the environment
+    pass
+
+from ragbench.config import get_settings  # noqa: E402
+from ragbench.generate import generate_answer, llm_available  # noqa: E402
+from ragbench.pipeline import CONFIGS, get_pipeline  # noqa: E402
 
 EXAMPLES = [
     "Which AI practices are prohibited under the AI Act?",
     "Do people have to be told that they are talking to a chatbot?",
     "Within what time limit must a personal data breach be notified?",
-    "Can a bank refuse my loan based only on an algorithm?",
+    "When must a data protection officer be appointed?",
 ]
 
 st.set_page_config(page_title="EU AI Act & GDPR — grounded assistant", page_icon="⚖️", layout="wide")

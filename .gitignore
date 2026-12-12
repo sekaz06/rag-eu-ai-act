@@ -8,7 +8,9 @@ __pycache__/
 # Data: raw PDFs and embedding caches are not versioned (the chunks are: public legal text)
 data/raw/*
 !data/raw/.gitkeep
-data/cache/
+data/cache/*
+# Precomputed embeddings of the corpus for the hosted demo (bge-small-en-v1.5): faster cold start
+!data/cache/emb-00b207599f07072e.npy
 results/*.json
 .DS_Store
 results/generation-checkpoint.jsonl

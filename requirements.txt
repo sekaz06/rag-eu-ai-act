@@ -1,0 +1,5 @@
+# Used by Streamlit Community Cloud (the demo). For local work: pip install -e ".[all]"
+# CPU-only PyTorch: the default Linux wheels bundle GPU libraries that the demo cannot use.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+.[dense,app]
